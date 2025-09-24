@@ -1,0 +1,26 @@
+version: "3.9"
+services:
+  api:
+    build:
+      context: .
+      dockerfile: code/deployment/api/Dockerfile
+    container_name: model-api
+    ports:
+      - "8000:8000"
+    # If you prefer not to COPY the model into image, you could mount:
+    # volumes:
+    #   - ./models:/app/models:ro
+  app:
+    build:
+      context: .
+      dockerfile: code/deployment/app/Dockerfile
+    container_name: web-app
+    depends_on:
+      - api
+    environment:
+      # Optional: override API URL if you ever change service name/port
+      # STREAMLIT_SECRETS uses [secrets.toml]; as a simple env, we’ll pass none here.
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8501:8501"
+    # If using Streamlit secrets.toml, you could bake it or mount it.
